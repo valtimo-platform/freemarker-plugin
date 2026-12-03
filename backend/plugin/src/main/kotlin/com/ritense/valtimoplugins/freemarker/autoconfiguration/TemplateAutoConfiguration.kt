@@ -16,7 +16,6 @@
 
 package com.ritense.valtimoplugins.freemarker.autoconfiguration
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionChecker
 import com.ritense.valtimo.contract.case_.CaseDefinitionChecker
 import com.ritense.valtimo.contract.config.LiquibaseMasterChangeLogLocation
@@ -39,11 +38,12 @@ import freemarker.template.Configuration.VERSION_2_3_34
 import freemarker.template.DefaultObjectWrapperBuilder
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 import org.springframework.core.Ordered.HIGHEST_PRECEDENCE
 import org.springframework.core.annotation.Order
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
+import tools.jackson.databind.ObjectMapper
 
 @AutoConfiguration
 @EnableJpaRepositories(basePackageClasses = [TemplateRepository::class, JsonSchemaDocumentRepositoryStreaming::class])
