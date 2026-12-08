@@ -44,6 +44,8 @@ class TemplateHttpSecurityConfigurer : HttpSecurityConfigurer {
                     .hasAuthority(ADMIN)
                     .requestMatchers(antMatcher(POST, "/api/management/v1/template/preview"))
                     .hasAuthority(ADMIN)
+                    .requestMatchers(antMatcher(POST, "/api/v1/template/render"))
+                    .authenticated()
             }
         } catch (e: Exception) {
             throw HttpConfigurerConfigurationException(e)

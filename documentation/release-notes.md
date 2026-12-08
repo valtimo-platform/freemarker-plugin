@@ -2,6 +2,16 @@
 
 Overzicht van wijzigingen per versie van de Freemarker-plugin.
 
+## 8.7.0
+
+Externe plugins, zoals een mailplugin, kunnen nu een mailsjabloon vullen met de gegevens van een dossier. Geef de
+externe plugin daarvoor in de pluginconfiguratie toegang tot `POST /api/v1/template/render`, en geef het serviceaccount
+van de plugin het recht om de dossiers te bekijken.
+
+Een sjabloon dat met `docs` andere dossiers opsomt, toont daarin nu alleen de dossiers die de gebruiker of het
+serviceaccount mag bekijken. In een proces verandert er niets: daar bevat `docs` nog steeds alle dossiers van de
+dossierdefinitie.
+
 ## 8.6.0
 
 Een waarde die een mail- of PDF-sjabloon invult, zoals een naam uit het dossier, verschijnt nu als gewone tekst.

@@ -17,6 +17,8 @@
 package com.ritense.valtimoplugins.freemarker.autoconfiguration
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.ritense.authorization.AuthorizationService
+import com.ritense.document.service.DocumentService
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionChecker
 import com.ritense.valtimo.contract.case_.CaseDefinitionChecker
 import com.ritense.valtimo.contract.config.LiquibaseMasterChangeLogLocation
@@ -32,6 +34,7 @@ import com.ritense.valtimoplugins.freemarker.service.DocumentDefinitionTemplateE
 import com.ritense.valtimoplugins.freemarker.service.DocumentDefinitionTemplateImporter
 import com.ritense.valtimoplugins.freemarker.service.TemplateService
 import com.ritense.valtimoplugins.freemarker.web.rest.TemplateManagementResource
+import com.ritense.valtimoplugins.freemarker.web.rest.TemplateRenderResource
 import com.ritense.valueresolver.ValueResolverService
 import freemarker.core.TemplateClassResolver
 import freemarker.template.Configuration
@@ -76,6 +79,7 @@ class TemplateAutoConfiguration {
         caseDefinitionChecker: CaseDefinitionChecker,
         buildingBlockDefinitionChecker: BuildingBlockDefinitionChecker,
         jsonSchemaDocumentRepositoryStreaming: JsonSchemaDocumentRepositoryStreaming,
+        authorizationService: AuthorizationService,
     ): TemplateService =
         TemplateService(
             templateRepository,
@@ -85,6 +89,7 @@ class TemplateAutoConfiguration {
             caseDefinitionChecker,
             buildingBlockDefinitionChecker,
             jsonSchemaDocumentRepositoryStreaming,
+            authorizationService,
         )
 
     @Bean
@@ -158,6 +163,17 @@ class TemplateAutoConfiguration {
     fun templateManagementResource(templateService: TemplateService): TemplateManagementResource =
         TemplateManagementResource(
             templateService,
+        )
+
+    @Bean
+    @ConditionalOnMissingBean(TemplateRenderResource::class)
+    fun templateRenderResource(
+        templateService: TemplateService,
+        documentService: DocumentService,
+    ): TemplateRenderResource =
+        TemplateRenderResource(
+            templateService,
+            documentService,
         )
 
     @Order(301)

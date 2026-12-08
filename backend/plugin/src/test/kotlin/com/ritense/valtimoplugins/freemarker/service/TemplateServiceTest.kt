@@ -17,10 +17,14 @@
 package com.ritense.valtimoplugins.freemarker.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.ritense.authorization.AuthorizationService
+import com.ritense.authorization.request.EntityAuthorizationRequest
+import com.ritense.authorization.specification.AuthorizationSpecification
 import com.ritense.document.domain.impl.JsonDocumentContent
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinitionId
 import com.ritense.document.domain.impl.JsonSchemaDocumentId
+import com.ritense.document.service.JsonSchemaDocumentActionProvider.VIEW
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimoplugins.freemarker.autoconfiguration.TemplateAutoConfiguration
 import com.ritense.valtimoplugins.freemarker.domain.ValtimoTemplate
@@ -36,6 +40,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.argThat
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
@@ -54,6 +61,8 @@ class TemplateServiceTest {
     private lateinit var jsonSchemaDocumentRepositoryStreaming: JsonSchemaDocumentRepositoryStreaming
     private lateinit var valueResolverService: ValueResolverService
     private lateinit var templateService: TemplateService
+    private lateinit var authorizationService: AuthorizationService
+    private val viewableDocuments = mock<AuthorizationSpecification<JsonSchemaDocument>>()
     private lateinit var document: JsonSchemaDocument
 
     @BeforeEach
@@ -61,6 +70,15 @@ class TemplateServiceTest {
         templateRepository = mock()
         jsonSchemaDocumentRepositoryStreaming = mock()
         valueResolverService = mock()
+        authorizationService = mock()
+        whenever(
+            authorizationService.getAuthorizationSpecification(
+                argThat<EntityAuthorizationRequest<JsonSchemaDocument>> {
+                    resourceType == JsonSchemaDocument::class.java && action == VIEW
+                },
+                anyOrNull(),
+            ),
+        ).thenReturn(viewableDocuments)
         templateService =
             TemplateService(
                 templateRepository = templateRepository,
@@ -70,13 +88,14 @@ class TemplateServiceTest {
                 caseDefinitionChecker = mock(),
                 buildingBlockDefinitionChecker = mock(),
                 jsonSchemaDocumentRepositoryStreaming = jsonSchemaDocumentRepositoryStreaming,
+                authorizationService = authorizationService,
             )
         document = documentOf("""{"firstName":"Klaas"}""")
     }
 
     @Test
     fun `should render a template that lists docs`() {
-        whenever(jsonSchemaDocumentRepositoryStreaming.streamContentByBlueprintKey(BLUEPRINT_KEY))
+        whenever(jsonSchemaDocumentRepositoryStreaming.streamContent(eq(BLUEPRINT_KEY), any()))
             .thenReturn(Stream.of("""{"firstName":"Anna"}""", """{"firstName":"Bram"}"""))
 
         val result =
@@ -87,7 +106,7 @@ class TemplateServiceTest {
             )
 
         assertEquals("Anna\nBram\n", result)
-        verify(jsonSchemaDocumentRepositoryStreaming).streamContentByBlueprintKey(BLUEPRINT_KEY)
+        verify(jsonSchemaDocumentRepositoryStreaming).streamContent(BLUEPRINT_KEY, viewableDocuments)
     }
 
     @Test
@@ -101,8 +120,9 @@ class TemplateServiceTest {
                 caseDefinitionChecker = mock(),
                 buildingBlockDefinitionChecker = mock(),
                 jsonSchemaDocumentRepositoryStreaming = jsonSchemaDocumentRepositoryStreaming,
+                authorizationService = authorizationService,
             )
-        whenever(jsonSchemaDocumentRepositoryStreaming.streamContentByBlueprintKey(BLUEPRINT_KEY))
+        whenever(jsonSchemaDocumentRepositoryStreaming.streamContent(eq(BLUEPRINT_KEY), any()))
             .thenReturn(Stream.of("""{"firstName":"Anna"}"""))
 
         val result =
@@ -117,7 +137,7 @@ class TemplateServiceTest {
 
     @Test
     fun `should query documents again when a template lists docs twice`() {
-        whenever(jsonSchemaDocumentRepositoryStreaming.streamContentByBlueprintKey(BLUEPRINT_KEY))
+        whenever(jsonSchemaDocumentRepositoryStreaming.streamContent(eq(BLUEPRINT_KEY), any()))
             .thenReturn(Stream.of("""{"firstName":"Anna"}"""), Stream.of("""{"firstName":"Anna"}"""))
 
         val result =
@@ -128,7 +148,7 @@ class TemplateServiceTest {
             )
 
         assertEquals("Anna,Anna", result)
-        verify(jsonSchemaDocumentRepositoryStreaming, times(2)).streamContentByBlueprintKey(BLUEPRINT_KEY)
+        verify(jsonSchemaDocumentRepositoryStreaming, times(2)).streamContent(BLUEPRINT_KEY, viewableDocuments)
     }
 
     @Test
@@ -160,7 +180,7 @@ class TemplateServiceTest {
     @Test
     fun `should close the documents stream when rendering fails`() {
         var closed = false
-        whenever(jsonSchemaDocumentRepositoryStreaming.streamContentByBlueprintKey(BLUEPRINT_KEY))
+        whenever(jsonSchemaDocumentRepositoryStreaming.streamContent(eq(BLUEPRINT_KEY), any()))
             .thenReturn(Stream.of("""{"firstName":"Anna"}""").onClose { closed = true })
 
         assertThrows<Exception> {
@@ -176,7 +196,7 @@ class TemplateServiceTest {
 
     @Test
     fun `should not query documents again while resolving placeholders`() {
-        whenever(jsonSchemaDocumentRepositoryStreaming.streamContentByBlueprintKey(BLUEPRINT_KEY))
+        whenever(jsonSchemaDocumentRepositoryStreaming.streamContent(eq(BLUEPRINT_KEY), any()))
             .thenReturn(Stream.of("""{"firstName":"Anna"}"""), Stream.of("""{"firstName":"Anna"}"""))
         val resolvedValues = mapOf("zaak:type" to "besluit", "zaak:besluit" to "toegekend")
         whenever(valueResolverService.resolveValues(any<String>(), any<Collection<String>>()))
@@ -193,7 +213,7 @@ class TemplateServiceTest {
             )
 
         assertEquals("Anna,toegekend", result)
-        verify(jsonSchemaDocumentRepositoryStreaming, times(2)).streamContentByBlueprintKey(BLUEPRINT_KEY)
+        verify(jsonSchemaDocumentRepositoryStreaming, times(2)).streamContent(BLUEPRINT_KEY, viewableDocuments)
     }
 
     @Test
@@ -285,6 +305,7 @@ class TemplateServiceTest {
                 caseDefinitionChecker = mock(),
                 buildingBlockDefinitionChecker = mock(),
                 jsonSchemaDocumentRepositoryStreaming = jsonSchemaDocumentRepositoryStreaming,
+                authorizationService = authorizationService,
             )
 
         val exception =
