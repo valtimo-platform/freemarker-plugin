@@ -19,8 +19,11 @@ package com.ritense.valtimoplugins.freemarker.service
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.convertValue
 import com.fasterxml.jackson.module.kotlin.readValue
+import com.ritense.authorization.AuthorizationService
+import com.ritense.authorization.request.EntityAuthorizationRequest
 import com.ritense.document.domain.Document
 import com.ritense.document.domain.impl.JsonSchemaDocument
+import com.ritense.document.service.JsonSchemaDocumentActionProvider.VIEW
 import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionChecker
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
@@ -28,6 +31,7 @@ import com.ritense.valtimo.contract.case_.CaseDefinitionChecker
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimoplugins.freemarker.domain.ValtimoTemplate
 import com.ritense.valtimoplugins.freemarker.model.CircularTemplateReferenceException
+import com.ritense.valtimoplugins.freemarker.model.MissingPlaceholderException
 import com.ritense.valtimoplugins.freemarker.model.MissingPlaceholderStrategy
 import com.ritense.valtimoplugins.freemarker.model.MissingPlaceholderStrategy.REPLACE_MISSING_PLACEHOLDER_WITH_EMPTY_VALUE
 import com.ritense.valtimoplugins.freemarker.model.MissingPlaceholderStrategy.SHOW_MISSING_PLACEHOLDER
@@ -81,6 +85,7 @@ class TemplateService(
     private val caseDefinitionChecker: CaseDefinitionChecker,
     private val buildingBlockDefinitionChecker: BuildingBlockDefinitionChecker,
     private val jsonSchemaDocumentRepositoryStreaming: JsonSchemaDocumentRepositoryStreaming,
+    private val authorizationService: AuthorizationService,
 ) {
     // Wraps docs, which is an Iterable
     private val objectWrapper =
@@ -543,9 +548,7 @@ class TemplateService(
                     when (missingPlaceholderStrategy) {
                         SHOW_MISSING_PLACEHOLDER -> dummyValue
                         THROW_ERROR_WHEN_MISSING_PLACEHOLDER ->
-                            error(
-                                "Failed to resolve '$placeholder' for template: '$templateName'",
-                            )
+                            throw MissingPlaceholderException(placeholder, templateName)
                         REPLACE_MISSING_PLACEHOLDER_WITH_EMPTY_VALUE -> if (dummyValue is String) "" else dummyValue
                     }
                 logger.warn { "Unresolved placeholder '$placeholder'. Template: '$templateName'" }
@@ -677,13 +680,19 @@ class TemplateService(
 
     /**
      * The `docs` variable. Documents are only queried when the template iterates over them, and every iteration
-     * opens a fresh stream, so a template can list `docs` more than once.
+     * opens a fresh stream, so a template can list `docs` more than once. Only lists the documents the caller may
+     * view; process actions run without authorization and list all of them.
      */
     private inner class LazyDocuments(
         private val blueprintKey: String?,
     ) : Iterable<Map<String, Any?>>,
         AutoCloseable {
         private val openStreams = mutableListOf<Stream<String>>()
+        private val viewableDocuments by lazy {
+            authorizationService.getAuthorizationSpecification(
+                EntityAuthorizationRequest(JsonSchemaDocument::class.java, VIEW),
+            )
+        }
 
         fun isQueried() = openStreams.isNotEmpty()
 
@@ -691,7 +700,7 @@ class TemplateService(
             if (blueprintKey == null) {
                 return emptyList<Map<String, Any?>>().iterator()
             }
-            val stream = jsonSchemaDocumentRepositoryStreaming.streamContentByBlueprintKey(blueprintKey)
+            val stream = jsonSchemaDocumentRepositoryStreaming.streamContent(blueprintKey, viewableDocuments)
             openStreams += stream
             return stream.map { objectMapper.readValue<Map<String, Any?>>(it) }.iterator()
         }
