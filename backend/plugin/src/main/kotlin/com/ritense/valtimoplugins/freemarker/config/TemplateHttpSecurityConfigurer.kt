@@ -19,30 +19,30 @@ package com.ritense.valtimoplugins.freemarker.config
 import com.ritense.valtimo.contract.authentication.AuthoritiesConstants.ADMIN
 import com.ritense.valtimo.contract.security.config.HttpConfigurerConfigurationException
 import com.ritense.valtimo.contract.security.config.HttpSecurityConfigurer
-import com.ritense.valtimo.contract.security.matcher.SecurityRequestMatchers.antMatcher
 import org.springframework.http.HttpMethod.DELETE
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 class TemplateHttpSecurityConfigurer : HttpSecurityConfigurer {
     override fun configure(http: HttpSecurity) {
         try {
             http.authorizeHttpRequests { requests ->
                 requests
-                    .requestMatchers(antMatcher(GET, "/api/management/v1/template"))
+                    .requestMatchers(pathPattern(GET, "/api/management/v1/template"))
                     .hasAuthority(ADMIN)
                     .requestMatchers(
-                        antMatcher(GET, "/api/management/v1/template-type/{templateType}/template/{key}"),
+                        pathPattern(GET, "/api/management/v1/template-type/{templateType}/template/{key}"),
                     ).hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(POST, "/api/management/v1/template"))
+                    .requestMatchers(pathPattern(POST, "/api/management/v1/template"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(PUT, "/api/management/v1/template"))
+                    .requestMatchers(pathPattern(PUT, "/api/management/v1/template"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(DELETE, "/api/management/v1/template"))
+                    .requestMatchers(pathPattern(DELETE, "/api/management/v1/template"))
                     .hasAuthority(ADMIN)
-                    .requestMatchers(antMatcher(POST, "/api/management/v1/template/preview"))
+                    .requestMatchers(pathPattern(POST, "/api/management/v1/template/preview"))
                     .hasAuthority(ADMIN)
             }
         } catch (e: Exception) {
