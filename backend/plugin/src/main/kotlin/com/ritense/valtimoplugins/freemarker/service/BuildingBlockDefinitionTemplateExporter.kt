@@ -16,7 +16,6 @@
 
 package com.ritense.valtimoplugins.freemarker.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.exporter.ExportFile
 import com.ritense.exporter.ExportPrettyPrinter
 import com.ritense.exporter.ExportResult
@@ -26,6 +25,7 @@ import com.ritense.valtimo.contract.annotation.SkipComponentScan
 import com.ritense.valtimoplugins.freemarker.model.TemplateDeploymentMetadata
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.ObjectMapper
 
 @Component
 @SkipComponentScan
@@ -58,7 +58,8 @@ class BuildingBlockDefinitionTemplateExporter(
                         template.type,
                     ),
                     objectMapper
-                        .writer(
+                        .writer()
+                        .with(
                             ExportPrettyPrinter(),
                         ).writeValueAsBytes(TemplateDeploymentMetadata.of(template)),
                 )
