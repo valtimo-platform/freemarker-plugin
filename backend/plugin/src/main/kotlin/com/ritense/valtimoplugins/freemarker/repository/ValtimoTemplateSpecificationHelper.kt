@@ -19,7 +19,7 @@ package com.ritense.valtimoplugins.freemarker.repository
 import com.ritense.valtimo.contract.buildingblock.BuildingBlockDefinitionId
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import com.ritense.valtimoplugins.freemarker.domain.ValtimoTemplate
-import org.springframework.data.jpa.domain.Specification
+import org.springframework.data.jpa.domain.PredicateSpecification
 
 class ValtimoTemplateSpecificationHelper {
     companion object {
@@ -30,19 +30,19 @@ class ValtimoTemplateSpecificationHelper {
 
         @JvmStatic
         fun query() =
-            Specification<ValtimoTemplate> { _, _, cb ->
+            PredicateSpecification<ValtimoTemplate> { _, cb ->
                 cb.equal(cb.literal(1), 1)
             }
 
         @JvmStatic
         fun byKey(key: String) =
-            Specification<ValtimoTemplate> { root, _, cb ->
+            PredicateSpecification<ValtimoTemplate> { root, cb ->
                 cb.equal(root.get<Any>(KEY), key)
             }
 
         @JvmStatic
         fun byCaseDefinitionId(caseDefinitionId: CaseDefinitionId?) =
-            Specification<ValtimoTemplate> { root, _, cb ->
+            PredicateSpecification<ValtimoTemplate> { root, cb ->
                 if (caseDefinitionId == null) {
                     root.get<Any>(CASE_DEFINITION_ID).isNull
                 } else {
@@ -53,13 +53,13 @@ class ValtimoTemplateSpecificationHelper {
         /** Templates of any version of the case definition */
         @JvmStatic
         fun byCaseDefinitionKey(caseDefinitionKey: String) =
-            Specification<ValtimoTemplate> { root, _, cb ->
+            PredicateSpecification<ValtimoTemplate> { root, cb ->
                 cb.equal(root.get<Any>(CASE_DEFINITION_ID).get<String>("key"), caseDefinitionKey)
             }
 
         @JvmStatic
         fun byBuildingBlockDefinitionId(buildingBlockDefinitionId: BuildingBlockDefinitionId?) =
-            Specification<ValtimoTemplate> { root, _, cb ->
+            PredicateSpecification<ValtimoTemplate> { root, cb ->
                 if (buildingBlockDefinitionId == null) {
                     root.get<Any>(BUILDING_BLOCK_DEFINITION_ID).isNull
                 } else {
@@ -69,13 +69,13 @@ class ValtimoTemplateSpecificationHelper {
 
         @JvmStatic
         fun byType(type: String) =
-            Specification<ValtimoTemplate> { root, _, cb ->
+            PredicateSpecification<ValtimoTemplate> { root, cb ->
                 cb.equal(root.get<Any>(TYPE), type)
             }
 
         @JvmStatic
         fun byTypes(types: List<String>) =
-            Specification<ValtimoTemplate> { root, _, cb ->
+            PredicateSpecification<ValtimoTemplate> { root, cb ->
                 root.get<Any>(TYPE).`in`(types)
             }
     }
