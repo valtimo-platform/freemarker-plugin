@@ -124,6 +124,24 @@ class TemplateServiceIT : BaseIntegrationTest() {
         val document = createDocument("""{ "lastname": "Doe" }""")
         createDocument("""{ "lastname": "Roe" }""")
 
+        // Process actions run without authorization
+        val result =
+            runWithoutAuthorization {
+                templateService.generate(
+                    templateName = "docs.csv",
+                    templateContent = "<#list docs as d>\${d.lastname};</#list>",
+                    document = document,
+                )
+            }
+
+        assertEquals(setOf("Doe", "Roe"), result.split(';').filter { it.isNotEmpty() }.toSet())
+    }
+
+    @Test
+    fun `should list no documents outside a process without a user`() {
+        val document = createDocument("""{ "lastname": "Doe" }""")
+        createDocument("""{ "lastname": "Roe" }""")
+
         val result =
             templateService.generate(
                 templateName = "docs.csv",
@@ -131,7 +149,7 @@ class TemplateServiceIT : BaseIntegrationTest() {
                 document = document,
             )
 
-        assertEquals(setOf("Doe", "Roe"), result.split(';').filter { it.isNotEmpty() }.toSet())
+        assertEquals("", result)
     }
 
     @Test
@@ -172,12 +190,15 @@ class TemplateServiceIT : BaseIntegrationTest() {
         entityManager.flush()
         entityManager.clear()
 
+        // Process actions run without authorization
         val result =
-            templateService.generate(
-                templateName = "docs.csv",
-                templateContent = "<#list docs as d>\${d.lastname};</#list>",
-                document = document,
-            )
+            runWithoutAuthorization {
+                templateService.generate(
+                    templateName = "docs.csv",
+                    templateContent = "<#list docs as d>\${d.lastname};</#list>",
+                    document = document,
+                )
+            }
 
         assertEquals(setOf("Doe", "Roe"), result.split(';').filter { it.isNotEmpty() }.toSet())
         assertEquals(0, loadedEntityCount(JsonSchemaDocument::class.java))
@@ -198,13 +219,16 @@ class TemplateServiceIT : BaseIntegrationTest() {
                     .toString()
             }
 
+        // Process actions run without authorization
         val result =
-            templateService.generate(
-                templateName = "docs.txt",
-                templateContent = "<#list docs as d><#if d?is_first>\${pv.openCursors()}</#if></#list>",
-                processVariables = mapOf("openCursors" to openCursors),
-                document = document,
-            )
+            runWithoutAuthorization {
+                templateService.generate(
+                    templateName = "docs.txt",
+                    templateContent = "<#list docs as d><#if d?is_first>\${pv.openCursors()}</#if></#list>",
+                    processVariables = mapOf("openCursors" to openCursors),
+                    document = document,
+                )
+            }
 
         assertEquals("1", result)
     }

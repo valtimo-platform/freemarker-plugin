@@ -26,7 +26,9 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.jpa.repository.QueryHints
 import java.util.stream.Stream
 
-interface JsonSchemaDocumentRepositoryStreaming : JpaRepository<JsonSchemaDocument, Document.Id> {
+interface JsonSchemaDocumentRepositoryStreaming :
+    JpaRepository<JsonSchemaDocument, Document.Id>,
+    JsonSchemaDocumentRepositoryStreamingCustom {
     @Deprecated("Loads every document entity. Use streamContentByBlueprintKey instead.")
     @Query(
         """SELECT d
