@@ -2,7 +2,7 @@
 
 Overzicht van wijzigingen per versie van de Freemarker-plugin.
 
-## 8.7.0
+## 9.1.0
 
 Externe plugins, zoals een mailplugin, kunnen nu een mailsjabloon vullen met de gegevens van een dossier. Geef de
 externe plugin daarvoor in de pluginconfiguratie toegang tot `POST /api/v1/template/render`, en geef het serviceaccount
@@ -11,6 +11,11 @@ van de plugin het recht om de dossiers te bekijken.
 Een sjabloon dat met `docs` andere dossiers opsomt, toont daarin nu alleen de dossiers die de gebruiker of het
 serviceaccount mag bekijken. In een proces verandert er niets: daar bevat `docs` nog steeds alle dossiers van de
 dossierdefinitie.
+
+## 9.0.0
+
+Vereist Valtimo 13.58.0 of hoger. De plugin is bijgewerkt naar Spring Boot 4 en Jackson 3 en werkt daardoor niet
+meer met eerdere Valtimo-versies.
 
 ## 8.6.0
 

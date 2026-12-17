@@ -16,8 +16,6 @@
 
 package com.ritense.valtimoplugins.freemarker.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import com.ritense.importer.ImportContext.Companion.runImporter
 import com.ritense.importer.ImportRequest
 import com.ritense.importer.Importer
@@ -28,6 +26,8 @@ import com.ritense.valtimoplugins.freemarker.model.TemplateDeploymentMetadata
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 import java.io.InputStream
 
 @Component

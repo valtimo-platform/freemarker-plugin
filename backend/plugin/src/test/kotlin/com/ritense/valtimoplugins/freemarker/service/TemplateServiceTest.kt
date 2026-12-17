@@ -16,7 +16,6 @@
 
 package com.ritense.valtimoplugins.freemarker.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
 import com.ritense.authorization.specification.AuthorizationSpecification
@@ -48,7 +47,8 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
-import org.springframework.data.jpa.domain.Specification
+import org.springframework.data.jpa.domain.PredicateSpecification
+import tools.jackson.databind.ObjectMapper
 import java.io.ByteArrayOutputStream
 import java.io.StringReader
 import java.util.Optional
@@ -219,7 +219,9 @@ class TemplateServiceTest {
     @Test
     fun `should generate a template by key without process variables`() {
         val template = ValtimoTemplate(key = "greeting", type = "text", content = "Hi \${doc.firstName}")
-        whenever(templateRepository.findOne(any<Specification<ValtimoTemplate>>())).thenReturn(Optional.of(template))
+        whenever(
+            templateRepository.findOne(any<PredicateSpecification<ValtimoTemplate>>()),
+        ).thenReturn(Optional.of(template))
 
         val result = templateService.generate("greeting", "text", document)
 

@@ -16,9 +16,6 @@
 
 package com.ritense.valtimoplugins.freemarker.service
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.convertValue
-import com.fasterxml.jackson.module.kotlin.readValue
 import com.ritense.authorization.AuthorizationService
 import com.ritense.authorization.request.EntityAuthorizationRequest
 import com.ritense.document.domain.Document
@@ -67,6 +64,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.convertValue
+import tools.jackson.module.kotlin.readValue
 import java.io.StringReader
 import java.io.StringWriter
 import java.io.Writer
@@ -333,8 +333,10 @@ class TemplateService(
         templateType: String,
     ): List<String> =
         templateRepository
-            .findKeyTypes(byCaseDefinitionKey(caseDefinitionKey).and(byType(templateType)), Pageable.unpaged())
-            .content
+            .findKeyTypes(
+                Specification.where(byCaseDefinitionKey(caseDefinitionKey).and(byType(templateType))),
+                Pageable.unpaged(),
+            ).content
             .map { it.key }
             .distinct()
 
@@ -503,7 +505,7 @@ class TemplateService(
         if (templateTypes != null) {
             query = query.and(byTypes(templateTypes))
         }
-        return query
+        return Specification.where(query)
     }
 
     private fun resolveDataModel(
