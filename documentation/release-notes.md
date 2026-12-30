@@ -2,6 +2,11 @@
 
 Overzicht van wijzigingen per versie van de Freemarker-plugin.
 
+## 9.0.1
+
+De plugin brengt `brotli4j` niet meer mee, waardoor andere koppelingen niet langer mislukken met een
+`UnsatisfiedLinkError` als een server met Brotli antwoordt.
+
 ## 9.0.0
 
 Vereist Valtimo 13.58.0 of hoger. De plugin is bijgewerkt naar Spring Boot 4 en Jackson 3 en werkt daardoor niet
