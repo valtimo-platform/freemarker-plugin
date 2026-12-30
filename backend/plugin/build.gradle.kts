@@ -46,7 +46,12 @@ dependencies {
 
     implementation("org.freemarker:freemarker:$freemarkerVersion")
     implementation("org.apache.commons:commons-csv:$apacheCommonsCsvVersion")
-    implementation("org.xhtmlrenderer:flying-saucer-pdf:$flyingSaucerPdfVersion")
+    implementation("org.xhtmlrenderer:flying-saucer-pdf:$flyingSaucerPdfVersion") {
+        // openpdf 3 brings brotli4j without a native library. The plugin never uses Brotli, but the jar alone makes
+        // HttpClient 5.6 ask every server for Brotli and then fail on the answer with an UnsatisfiedLinkError.
+        // Excluded here, the exclusion is published in the POM and reaches every application that uses the plugin.
+        exclude(group = "com.aayushatharva.brotli4j")
+    }
 
     compileOnly("io.github.oshai:kotlin-logging-jvm:$kotlinLoggingVersion")
 
